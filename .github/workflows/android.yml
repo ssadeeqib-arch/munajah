@@ -1,0 +1,35 @@
+name: Build Android app
+on:
+  push: {branches: [main], paths: ['www/**','android/**','.github/workflows/android.yml']}
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      MUNAJAH_SIGNING_PASS: ${{ secrets.MUNAJAH_SIGNING_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      - run: npm ci && npx cap sync android
+      - name: Signing key (created once, stored encrypted)
+        if: env.MUNAJAH_SIGNING_PASS != ''
+        run: |
+          mkdir -p signing
+          if [ ! -f signing/key.p12 ]; then
+            keytool -genkeypair -keystore signing/key.p12 -storetype PKCS12 -alias munajah -keyalg RSA -keysize 3072 -validity 10000 -dname CN=Munajah -storepass:env MUNAJAH_SIGNING_PASS -keypass:env MUNAJAH_SIGNING_PASS
+            git config user.name github-actions && git config user.email actions@github.com
+            git add signing/key.p12 && git commit -m "Add encrypted signing key" && git push
+          fi
+          echo "KEYSTORE_PATH=$PWD/signing/key.p12" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          cd android
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" app/build.gradle
+          if [ -n "$KEYSTORE_PATH" ]; then ./gradlew assembleRelease; cp app/build/outputs/apk/release/app-release.apk ../munajah.apk
+          else ./gradlew assembleDebug; cp app/build/outputs/apk/debug/app-debug.apk ../munajah.apk; fi
+      - uses: softprops/action-gh-release@v2
+        with: {tag_name: "v${{ github.run_number }}", files: munajah.apk}
