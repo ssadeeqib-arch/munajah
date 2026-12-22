@@ -51,7 +51,7 @@ for c in ad:
         quran='﴿' in ar
         rs=[] if quran else refs_for(matn)
         au=it['audio'].split('/')[-1]
-        if os.path.exists(f'{S}/adhkar/audio/{au}'): shutil.copy(f'{S}/adhkar/audio/{au}',f'{W}/audio/{au}')
+        if os.path.exists(f'{S}/adhkar/audio/{au}'): shutil.copy(f'{S}/adhkar/audio/{au}',f'{W}/../audio/{au}')
         else: au=None
         duas.append({'id':f"h{c['id']}-{it['id']}",'g':g_of.get(c['id'],'Other'),'cat':eng['category'].strip(),'catAr':c['category'].strip(),'ar':ar,'en':e['text'].strip(),'tr':(e.get('transliteration') or '').strip(),'n':it.get('count',1),'audio':au,'src':'Hisn al-Muslim','quran':quran,'refs':[rid(r) for r in rs]})
         known.append(grams(norm(matn).split()))
