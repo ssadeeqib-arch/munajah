@@ -1,4 +1,4 @@
-const VERSION='1.1';
+const VERSION='1.2';
 const $=s=>document.querySelector(s),view=$('#view'),top_=$('#top'),sheet=$('#sheet');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -89,4 +89,5 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(t.id=='mic')listen();else if(t.id=='pp')au.paused?au.play():au.pause();else if(t.id=='rep'){loop=!loop;bar()}else if(t.id=='stop')stop()});
 document.addEventListener('input',e=>{if(e.target.id=='q')search(e.target.value)});
 window.appBack=back;
+sheet.addEventListener('click',e=>{if(e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top){sheet.close();if(!$('#q'))show(true)}});
 fetch('data/lib.json').then(r=>r.json()).then(j=>{D=j;D.duas.forEach(d=>byId[d.id]=d);I=makeIndex(D.duas);files=[...new Set(D.duas.map(d=>d.audio).filter(Boolean))];show();audioCheck()});
